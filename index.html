@@ -1,1 +1,1230 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auralis — Imagine &amp; Manifest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+    <style>
+@layer base {
+  :root {
+    --font-display: "Space Grotesk", sans-serif;
+    --font-sans: "Plus Jakarta Sans", sans-serif;
+    --font-mono: "IBM Plex Mono", monospace;
+  }
 
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: #0d141d;
+    color: #f4f6fb;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+
+/* Deep Slate Atmospheric Gradient */
+.auralis-bg {
+  background: radial-gradient(
+      ellipse 90% 80% at 75% 10%,
+      rgba(74, 96, 122, 0.42) 0%,
+      rgba(27, 39, 54, 0.5) 45%,
+      rgba(11, 17, 25, 0.98) 100%
+    ),
+    linear-gradient(135deg, #0b1118 0%, #16212e 50%, #233142 100%);
+}
+
+/* Diagonal Volumetric God Rays (Top-Right to Bottom-Left) */
+.god-rays {
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(
+      128deg,
+      transparent 18%,
+      rgba(185, 208, 235, 0.05) 26%,
+      rgba(215, 230, 250, 0.09) 30%,
+      transparent 38%
+    ),
+    linear-gradient(
+      125deg,
+      transparent 40%,
+      rgba(195, 215, 240, 0.07) 47%,
+      rgba(225, 235, 255, 0.11) 51%,
+      transparent 59%
+    ),
+    linear-gradient(
+      132deg,
+      transparent 60%,
+      rgba(165, 185, 220, 0.04) 68%,
+      transparent 76%
+    );
+  filter: blur(26px);
+  transform-origin: top right;
+  animation: rayDrift 14s ease-in-out infinite alternate;
+}
+
+@keyframes rayDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(-2%, 2%, 0) scale(1.04);
+    opacity: 1;
+  }
+}
+
+/* Frosted Glass Components */
+.glass-pill {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-pill:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(216, 180, 254, 0.45);
+  transform: translateY(-1px);
+}
+
+.glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.035) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  transition: border-color 0.35s ease, background 0.35s ease, transform 0.35s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(220, 195, 255, 0.4);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+}
+    </style>
+  </head>
+  <body class="bg-[#0d141d] text-white antialiased selection:bg-purple-400/30 selection:text-white">
+
+    <div class="relative min-h-screen w-full auralis-bg text-white">
+      <div class="god-rays"></div>
+      <div id="particle-stage" class="pointer-events-none fixed inset-0 z-10" aria-hidden="true"></div>
+
+      <!-- FIXED TOP NAVIGATION BAR -->
+      <header class="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-5 text-xs tracking-wide md:px-10">
+        <nav class="flex items-center gap-6 text-white/75">
+          <button type="button" data-open-work class="transition hover:text-white cursor-pointer">Projects</button>
+          <button type="button" data-scroll-progress="2" class="transition hover:text-white cursor-pointer">Studio</button>
+          <button type="button" data-scroll-progress="4" class="transition hover:text-white cursor-pointer">Process</button>
+        </nav>
+
+        <button type="button" data-scroll-progress="0" class="font-display text-sm font-medium tracking-[0.06em] text-white cursor-pointer">
+          Auralis
+        </button>
+
+        <nav class="flex items-center gap-6 text-white/75">
+          <button type="button" data-scroll-progress="3" class="hidden sm:inline transition hover:text-white cursor-pointer">Journal</button>
+          <button type="button" data-scroll-progress="4" class="hidden sm:inline transition hover:text-white cursor-pointer">About</button>
+          <button type="button" data-scroll-progress="5" class="text-white underline underline-offset-4 decoration-white/60 hover:decoration-white cursor-pointer">Say Hello</button>
+        </nav>
+      </header>
+
+      <!-- SCROLL CHOREOGRAPHY TRACK (6 SECTIONS) -->
+      <main id="scroll-root" class="relative z-20">
+        <!-- SECTION 0: HERO -->
+        <section class="relative flex min-h-screen flex-col justify-between px-6 pb-8 pt-24 md:px-10">
+          <div class="flex flex-1 items-center justify-between">
+            <h1 class="font-display text-2xl font-light tracking-[0.14em] text-white/95 sm:text-4xl md:text-[2.65rem]">IMAGINE</h1>
+            <h1 class="font-display text-2xl font-light tracking-[0.14em] text-white/95 sm:text-4xl md:text-[2.65rem]">MANIFEST</h1>
+          </div>
+
+          <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <div class="space-y-4">
+              <div class="grid max-w-[270px] grid-cols-2 gap-2">
+                <button type="button" data-scroll-progress="4" class="glass-pill rounded-full px-3.5 py-2 text-[11px] font-medium tracking-wide text-white/90 cursor-pointer">Generative AI</button>
+                <button type="button" data-scroll-progress="4" class="glass-pill rounded-full px-3.5 py-2 text-[11px] font-medium tracking-wide text-white/90 cursor-pointer">Motion Systems</button>
+                <button type="button" data-scroll-progress="4" class="glass-pill rounded-full px-3.5 py-2 text-[11px] font-medium tracking-wide text-white/90 cursor-pointer">Realtime 3D</button>
+                <button type="button" data-scroll-progress="4" class="glass-pill rounded-full px-3.5 py-2 text-[11px] font-medium tracking-wide text-white/90 cursor-pointer">Brand Identity</button>
+              </div>
+              <p class="font-mono-tech max-w-md text-[10px] leading-relaxed tracking-[0.12em] text-white/60 uppercase">
+                Design, systems, and living interfaces. The machine is our medium — the vision stays human.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button type="button" data-scroll-progress="5" class="rounded-full bg-[#090d14] px-5 py-2.5 text-xs font-medium text-white ring-1 ring-white/20 transition hover:bg-white hover:text-black cursor-pointer">
+                Begin a Project
+              </button>
+              <button type="button" data-open-work class="glass-pill rounded-full px-5 py-2.5 text-xs font-medium text-white/85 cursor-pointer">
+                Explore the Work
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 1: KINETIC LIGHT TRAILS -->
+        <section class="flex min-h-[85vh] items-center justify-center px-6 pointer-events-none">
+          <div class="reveal-section text-center">
+            <span class="font-mono-tech text-[10px] tracking-[0.25em] text-purple-200/50 uppercase">
+              01 / Kinetic Light Trails
+            </span>
+          </div>
+        </section>
+
+        <!-- SECTION 2: WHERE INTENT / STUDIO -->
+        <section class="relative flex min-h-screen flex-col justify-between px-6 py-24 md:px-10">
+          <div class="reveal-section">
+            <h2 class="font-display text-4xl font-light tracking-[0.06em] text-white/10 uppercase sm:text-6xl md:text-7xl">Where Intent</h2>
+          </div>
+          <div class="reveal-section flex items-end justify-between">
+            <p class="font-mono-tech max-w-xs text-[11px] leading-relaxed text-white/50">
+              Precision spatial engineering meets sculptural generative art direction.
+            </p>
+            <h2 class="font-display text-4xl font-light tracking-[0.08em] text-white/10 uppercase sm:text-6xl md:text-7xl">Studio</h2>
+          </div>
+        </section>
+
+        <!-- SECTION 3: FORM / CREATION -->
+        <section class="relative flex min-h-screen flex-col justify-between px-6 py-24 md:px-10">
+          <div class="reveal-section">
+            <h2 class="font-display text-4xl font-light tracking-[0.08em] text-white/10 uppercase sm:text-6xl md:text-7xl">Form</h2>
+          </div>
+          <div class="reveal-section flex items-end justify-between">
+            <div class="font-mono-tech space-y-1 text-[10px] tracking-[0.14em] text-white/55 uppercase">
+              <p>02 / Sculptural Intelligence</p>
+              <p class="text-white/35">Client-Ready Architecture</p>
+            </div>
+            <h2 class="font-display text-4xl font-light tracking-[0.08em] text-white/10 uppercase sm:text-6xl md:text-7xl">Creation</h2>
+          </div>
+        </section>
+
+        <!-- SECTION 4: SHAPED FOR WHAT COMES NEXT -->
+        <section class="relative flex min-h-screen items-center px-6 py-28 md:px-12">
+          <div class="reveal-section ml-auto w-full max-w-[660px] space-y-8">
+            <div class="space-y-3">
+              <h2 class="font-display text-3xl font-light leading-[1.08] tracking-[0.03em] text-white uppercase sm:text-5xl">
+                Shaped For<br />What Comes Next
+              </h2>
+              <p class="max-w-md text-xs leading-relaxed text-white/60 sm:text-sm">
+                Art direction, identity, and interactive instruments — built around intent.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <button type="button" data-open-work class="glass-card group flex min-h-[168px] flex-col justify-between rounded-xl p-5 text-left cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono-tech text-xs text-white/55">01</span>
+                  <svg class="h-3.5 w-3.5 text-white/30 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+                </div>
+                <p class="font-mono-tech text-[11px] leading-relaxed tracking-[0.06em] text-white/85 uppercase">GENERATIVE BRAND SYSTEMS, SHAPED END TO END.</p>
+              </button>
+              <button type="button" data-open-work class="glass-card group flex min-h-[168px] flex-col justify-between rounded-xl p-5 text-left cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono-tech text-xs text-white/55">02</span>
+                  <svg class="h-3.5 w-3.5 text-white/30 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+                </div>
+                <p class="font-mono-tech text-[11px] leading-relaxed tracking-[0.06em] text-white/85 uppercase">REALTIME 3D — PRODUCT FILMS AND CONFIGURATORS.</p>
+              </button>
+              <button type="button" data-open-work class="glass-card group flex min-h-[168px] flex-col justify-between rounded-xl p-5 text-left cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono-tech text-xs text-white/55">03</span>
+                  <svg class="h-3.5 w-3.5 text-white/30 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+                </div>
+                <p class="font-mono-tech text-[11px] leading-relaxed tracking-[0.06em] text-white/85 uppercase">INTERACTIVE SITES BUILT AROUND MOTION.</p>
+              </button>
+              <button type="button" data-open-work class="glass-card group flex min-h-[168px] flex-col justify-between rounded-xl p-5 text-left cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono-tech text-xs text-white/55">04</span>
+                  <svg class="h-3.5 w-3.5 text-white/30 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+                </div>
+                <p class="font-mono-tech text-[11px] leading-relaxed tracking-[0.06em] text-white/85 uppercase">ART DIRECTION FOR AI-NATIVE PRODUCTS.</p>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- DIAGONAL CURTAIN WIPE TRIGGER -->
+        <div id="section-wipe-trigger" class="relative h-[55vh]">
+          <div id="curtain-wipe" class="pointer-events-none fixed inset-0 z-[15] auralis-bg opacity-90" style="clip-path: polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%);"></div>
+        </div>
+
+        <!-- SECTION 5: ENVISION -->
+        <section class="relative z-30 flex min-h-screen flex-col justify-between px-6 pb-10 pt-24 md:px-12">
+          <div class="reveal-section text-center">
+            <h2 class="font-display text-3xl font-light tracking-[0.18em] text-white/95 uppercase sm:text-4xl">Envision</h2>
+          </div>
+
+          <div class="reveal-section my-auto grid grid-cols-1 items-center gap-12 md:grid-cols-12">
+            <div class="md:col-span-3">
+              <p class="text-xs leading-relaxed text-white/75">
+                <strong class="font-medium text-white">Have something in mind?</strong>
+                We shape brands, products, and interactive worlds — research through launch.
+              </p>
+            </div>
+            <div class="hidden md:col-span-6 md:block"></div>
+            <div class="md:col-span-3 md:text-right">
+              <p class="text-xs leading-relaxed text-white/65">
+                Bring a rough idea or a finished brief. Either way the conversation starts in the same place.
+              </p>
+            </div>
+          </div>
+
+          <!-- Bottom Floating Lead Capture Pill Bar -->
+          <div class="reveal-section mx-auto w-full max-w-xl">
+            <div id="lead-success" class="hidden glass-pill items-center justify-center gap-2.5 rounded-2xl px-6 py-4 text-xs text-purple-100">
+              <svg class="h-4 w-4 text-purple-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Brief received. Our directors will respond within 24 hours.</span>
+              <button type="button" id="lead-reset" class="ml-3 text-white/60 underline hover:text-white cursor-pointer">Send another</button>
+            </div>
+
+            <form id="lead-form" class="glass-pill flex flex-col gap-2 rounded-2xl p-2 sm:flex-row sm:items-center">
+              <input id="lead-name" type="text" required placeholder="Name" class="flex-1 rounded-xl bg-white/5 px-4 py-2.5 text-xs text-white placeholder-white/45 outline-none transition focus:bg-white/10" />
+              <input id="lead-email" type="email" required placeholder="Email" class="flex-1 rounded-xl bg-white/5 px-4 py-2.5 text-xs text-white placeholder-white/45 outline-none transition focus:bg-white/10" />
+              <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#090d14] px-5 py-2.5 text-xs font-medium text-white ring-1 ring-white/20 transition hover:bg-white hover:text-black cursor-pointer">
+                <span>Start a Project</span>
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              </button>
+            </form>
+          </div>
+        </section>
+      </main>
+
+      <!-- EXPLORE WORK MODAL -->
+      <div id="work-modal" class="hidden fixed inset-0 z-[60] items-center justify-center bg-black/70 p-4 backdrop-blur-md">
+        <div class="glass-card relative w-full max-w-3xl rounded-2xl p-6 md:p-8">
+          <div class="mb-6 flex items-center justify-between">
+            <div>
+              <p class="font-mono-tech text-[10px] tracking-[0.2em] text-purple-300 uppercase">Selected Instruments</p>
+              <h3 class="font-display text-2xl font-light text-white">Auralis Archive</h3>
+            </div>
+            <button type="button" id="close-work-modal" class="glass-pill rounded-full p-2 text-white/75 hover:text-white cursor-pointer" aria-label="Close archive">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="group overflow-hidden rounded-xl border border-white/10 bg-black/30">
+              <div class="aspect-[16/9] overflow-hidden bg-gradient-to-br from-slate-800 via-purple-950 to-slate-900">
+                <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=80" alt="GENERATIVE BRAND SYSTEMS, SHAPED END TO END." class="h-full w-full object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-100" onerror="this.style.display='none'" />
+              </div>
+              <div class="p-3.5">
+                <span class="font-mono-tech text-[10px] text-purple-200/70">01</span>
+                <p class="mt-1 text-xs font-medium text-white/90">GENERATIVE BRAND SYSTEMS, SHAPED END TO END.</p>
+              </div>
+            </div>
+            <div class="group overflow-hidden rounded-xl border border-white/10 bg-black/30">
+              <div class="aspect-[16/9] overflow-hidden bg-gradient-to-br from-slate-800 via-purple-950 to-slate-900">
+                <img src="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=900&q=80" alt="REALTIME 3D — PRODUCT FILMS AND CONFIGURATORS." class="h-full w-full object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-100" onerror="this.style.display='none'" />
+              </div>
+              <div class="p-3.5">
+                <span class="font-mono-tech text-[10px] text-purple-200/70">02</span>
+                <p class="mt-1 text-xs font-medium text-white/90">REALTIME 3D — PRODUCT FILMS AND CONFIGURATORS.</p>
+              </div>
+            </div>
+            <div class="group overflow-hidden rounded-xl border border-white/10 bg-black/30">
+              <div class="aspect-[16/9] overflow-hidden bg-gradient-to-br from-slate-800 via-purple-950 to-slate-900">
+                <img src="https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?auto=format&fit=crop&w=900&q=80" alt="INTERACTIVE SITES BUILT AROUND MOTION." class="h-full w-full object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-100" onerror="this.style.display='none'" />
+              </div>
+              <div class="p-3.5">
+                <span class="font-mono-tech text-[10px] text-purple-200/70">03</span>
+                <p class="mt-1 text-xs font-medium text-white/90">INTERACTIVE SITES BUILT AROUND MOTION.</p>
+              </div>
+            </div>
+            <div class="group overflow-hidden rounded-xl border border-white/10 bg-black/30">
+              <div class="aspect-[16/9] overflow-hidden bg-gradient-to-br from-slate-800 via-purple-950 to-slate-900">
+                <img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=900&q=80" alt="ART DIRECTION FOR AI-NATIVE PRODUCTS." class="h-full w-full object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-100" onerror="this.style.display='none'" />
+              </div>
+              <div class="p-3.5">
+                <span class="font-mono-tech text-[10px] text-purple-200/70">04</span>
+                <p class="mt-1 text-xs font-medium text-white/90">ART DIRECTION FOR AI-NATIVE PRODUCTS.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+
+// Deterministic pseudo-random helper for repeatable silhouettes
+function mulberry32(seed) {
+  return function () {
+    let t = (seed += 0x6d2b79f5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function randomInSphere(rng, radius = 1) {
+  const u = rng();
+  const v = rng();
+  const theta = 2 * Math.PI * u;
+  const phi = Math.acos(2 * v - 1);
+  const r = Math.cbrt(rng()) * radius;
+  return [
+    r * Math.sin(phi) * Math.cos(theta),
+    r * Math.sin(phi) * Math.sin(theta),
+    r * Math.cos(phi),
+  ];
+}
+
+// Color palette matching Auralis (pure white core, lavender/violet glow)
+const WHITE = new THREE.Color("#ffffff");
+const LAVENDER = new THREE.Color("#e8c8ff");
+const VIOLET = new THREE.Color("#c078ff");
+const DEEP_PURPLE = new THREE.Color("#9e52f0");
+
+function generateAllShapes(count = 20000) {
+  const rng = mulberry32(4242);
+
+  const positions = Array.from({ length: 6 }, () => new Float32Array(count * 3));
+  const colors = Array.from({ length: 6 }, () => new Float32Array(count * 3));
+  const sizes = new Float32Array(count);
+  const randoms = new Float32Array(count);
+
+  for (let i = 0; i < count; i++) {
+    sizes[i] = 0.55 + Math.pow(rng(), 2.2) * 1.9;
+    randoms[i] = rng();
+  }
+
+  // ------------------------------------------------------------------
+  // SHAPE 0: Rounded Volumetric 3D 'X' (00:00 - 00:01)
+  // Two thick organic crossed capsules with soft outer aura
+  // ------------------------------------------------------------------
+  {
+    const pos = positions[0];
+    const col = colors[0];
+    const tmp = new THREE.Color();
+
+    for (let i = 0; i < count; i++) {
+      const arm = i % 2 === 0 ? 1 : -1;
+      const t = (rng() * 2 - 1) * 1.45; // length along diagonal
+      const cx = t;
+      const cy = t * arm * 1.12;
+      const cz = Math.sin(t * 1.2) * 0.16 * arm;
+
+      // Thick capsule radius + outer halo scatter
+      const isHalo = rng() > 0.78;
+      const rad = isHalo ? 0.52 + rng() * 0.42 : 0.44 * Math.pow(rng(), 0.45);
+      const [ox, oy, oz] = randomInSphere(rng, rad);
+
+      const x = cx + ox;
+      const y = cy + oy;
+      const z = cz + oz * 0.85;
+
+      pos[i * 3] = x;
+      pos[i * 3 + 1] = y;
+      pos[i * 3 + 2] = z;
+
+      const distCenter = Math.min(1, Math.hypot(x, y) / 1.85);
+      tmp.copy(VIOLET).lerp(WHITE, Math.pow(distCenter, 0.75) * 0.55 + (isHalo ? 0.4 : 0.15));
+      if (Math.hypot(ox, oy) < 0.2 && rng() > 0.4) {
+        tmp.lerp(LAVENDER, 0.7);
+      }
+
+      col[i * 3] = tmp.r;
+      col[i * 3 + 1] = tmp.g;
+      col[i * 3 + 2] = tmp.b;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // SHAPE 1: Swirling 3D Spline Light Ribbons (00:02)
+  // Sweeping luminous ribbons across the full viewport
+  // ------------------------------------------------------------------
+  {
+    const pos = positions[1];
+    const col = colors[1];
+    const tmp = new THREE.Color();
+
+    const ribbonA = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-4.2, -2.5, -1.2),
+      new THREE.Vector3(-2.3, -0.4, 0.8),
+      new THREE.Vector3(-0.3, -0.8, 1.4),
+      new THREE.Vector3(2.2, 0.2, 0.2),
+      new THREE.Vector3(0.4, 1.5, -0.9),
+      new THREE.Vector3(-1.4, 0.8, 0.3),
+      new THREE.Vector3(1.1, 2.3, 0.7),
+      new THREE.Vector3(3.8, 2.8, -0.8),
+    ]);
+
+    const ribbonB = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-3.6, -1.2, 0.5),
+      new THREE.Vector3(-1.2, 0.3, -0.6),
+      new THREE.Vector3(1.5, -0.5, 1.1),
+      new THREE.Vector3(2.8, 0.8, -0.4),
+      new THREE.Vector3(0.2, 2.0, 0.8),
+      new THREE.Vector3(2.5, 2.6, 0.2),
+    ]);
+
+    const pt = new THREE.Vector3();
+    for (let i = 0; i < count; i++) {
+      const useA = rng() > 0.32;
+      const curve = useA ? ribbonA : ribbonB;
+      const t = rng();
+      curve.getPointAt(t, pt);
+
+      // Ribbon width + wispy scatter
+      const spread = rng() > 0.85 ? 0.35 : 0.065;
+      const [ox, oy, oz] = randomInSphere(rng, spread);
+
+      pos[i * 3] = pt.x + ox;
+      pos[i * 3 + 1] = pt.y + oy;
+      pos[i * 3 + 2] = pt.z + oz;
+
+      const mix = rng();
+      tmp.copy(VIOLET).lerp(WHITE, mix > 0.55 ? 0.9 : 0.25);
+      col[i * 3] = tmp.r;
+      col[i * 3 + 1] = tmp.g;
+      col[i * 3 + 2] = tmp.b;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // SHAPE 2: Tilted Sculpted Monolith / Crystal Prism (00:03)
+  // Rotated faceted shard inside the vertical wireframe cage
+  // ------------------------------------------------------------------
+  {
+    const pos = positions[2];
+    const col = colors[2];
+    const tmp = new THREE.Color();
+    const rot = new THREE.Euler(0.42, 0.52, -0.55);
+
+    for (let i = 0; i < count; i++) {
+      // Sample on faces & interior of tapered prism
+      const h = (rng() - 0.5) * 2.1;
+      const taper = 1.0 - (h + 1.05) * 0.14;
+      const shell = rng() > 0.35;
+
+      let lx, ly, lz;
+      if (shell) {
+        const face = Math.floor(rng() * 4);
+        const u = (rng() - 0.5) * 0.95 * taper;
+        if (face === 0) {
+          lx = u;
+          lz = 0.45 * taper;
+        } else if (face === 1) {
+          lx = u;
+          lz = -0.45 * taper;
+        } else if (face === 2) {
+          lx = 0.48 * taper;
+          lz = u * 0.9;
+        } else {
+          lx = -0.48 * taper;
+          lz = u * 0.9;
+        }
+        ly = h;
+      } else {
+        lx = (rng() - 0.5) * 0.92 * taper;
+        ly = h;
+        lz = (rng() - 0.5) * 0.85 * taper;
+      }
+
+      // Soft particle erosion around bottom tip
+      const [jx, jy, jz] = randomInSphere(rng, h < -0.5 ? 0.22 : 0.05);
+      const v = new THREE.Vector3(lx + jx, ly + jy, lz + jz).applyEuler(rot);
+
+      pos[i * 3] = v.x;
+      pos[i * 3 + 1] = v.y;
+      pos[i * 3 + 2] = v.z;
+
+      // Top face glows soft violet/lavender, lower facets crisp white
+      const topGlow = THREE.MathUtils.clamp((h + 0.3) / 1.3, 0, 1);
+      tmp.copy(WHITE).lerp(LAVENDER, topGlow * 0.85);
+      if (h > 0.65) tmp.lerp(VIOLET, 0.55);
+
+      col[i * 3] = tmp.r;
+      col[i * 3 + 1] = tmp.g;
+      col[i * 3 + 2] = tmp.b;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // SHAPE 3: Articulated Open 3D Human Hand + Stardust (00:04)
+  // Palm, wrist, thumb & 4 fingers with particles drifting upward
+  // ------------------------------------------------------------------
+  {
+    const pos = positions[3];
+    const col = colors[3];
+    const tmp = new THREE.Color();
+
+    const segments = [
+      // [x0, y0, z0, x1, y1, z1, radius, weight]
+      [0.0, -1.55, 0.0, 0.0, -0.85, 0.05, 0.36, 0.14], // wrist
+      [0.0, -0.85, 0.05, 0.0, 0.15, 0.08, 0.48, 0.30], // palm
+      [-0.45, -0.55, 0.1, -0.95, 0.05, 0.22, 0.13, 0.10], // thumb
+      [-0.36, 0.12, 0.05, -0.52, 1.05, 0.1, 0.11, 0.11], // index
+      [-0.12, 0.20, 0.02, -0.15, 1.24, 0.05, 0.115, 0.12], // middle
+      [0.14, 0.16, 0.04, 0.22, 1.12, 0.08, 0.11, 0.11], // ring
+      [0.36, 0.02, 0.08, 0.56, 0.82, 0.15, 0.095, 0.09], // pinky
+    ];
+
+    const cumWeights = [];
+    let totalW = 0;
+    for (const s of segments) {
+      totalW += s[7];
+      cumWeights.push(totalW);
+    }
+
+    for (let i = 0; i < count; i++) {
+      // 16% upward dispersing stardust above fingertips
+      if (rng() > 0.84) {
+        const x = (rng() - 0.5) * 2.6;
+        const y = -0.2 + Math.pow(rng(), 0.7) * 2.4;
+        const z = (rng() - 0.5) * 1.4;
+        pos[i * 3] = x;
+        pos[i * 3 + 1] = y;
+        pos[i * 3 + 2] = z;
+        tmp.copy(WHITE).lerp(LAVENDER, rng() * 0.45);
+      } else {
+        const pick = rng() * totalW;
+        let seg = segments[0];
+        for (let s = 0; s < segments.length; s++) {
+          if (pick <= cumWeights[s]) {
+            seg = segments[s];
+            break;
+          }
+        }
+        const t = rng();
+        const cx = THREE.MathUtils.lerp(seg[0], seg[3], t);
+        const cy = THREE.MathUtils.lerp(seg[1], seg[4], t);
+        const cz = THREE.MathUtils.lerp(seg[2], seg[5], t);
+        const [ox, oy, oz] = randomInSphere(rng, seg[6] * (0.7 + rng() * 0.45));
+
+        pos[i * 3] = cx + ox;
+        pos[i * 3 + 1] = cy + oy - 0.25;
+        pos[i * 3 + 2] = cz + oz * 0.7;
+
+        const tipMix = THREE.MathUtils.clamp((cy + 0.5) / 1.7, 0, 1);
+        tmp.copy(LAVENDER).lerp(WHITE, 0.55 + tipMix * 0.4);
+      }
+
+      col[i * 3] = tmp.r;
+      col[i * 3 + 1] = tmp.g;
+      col[i * 3 + 2] = tmp.b;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // SHAPE 4: Sweeping Nebula Wave (00:05)
+  // Dense organic particle wave sweeping across left & bottom-left
+  // ------------------------------------------------------------------
+  {
+    const pos = positions[4];
+    const col = colors[4];
+    const tmp = new THREE.Color();
+
+    for (let i = 0; i < count; i++) {
+      // Bias strongly to left half so the right 2x2 bento cards stay legible
+      const u = Math.pow(rng(), 1.35); // dense on left
+      const x = THREE.MathUtils.lerp(-4.6, 2.2, u);
+      const waveY =
+        Math.sin(x * 0.85 + 0.6) * 0.95 +
+        Math.cos(x * 0.45) * 0.55 -
+        0.35;
+      const spreadY = (rng() - 0.5) * (2.6 - u * 1.1);
+      const y = waveY + spreadY;
+      const z = Math.sin(x * 1.1 + y * 0.8) * 0.9 + (rng() - 0.5) * 1.2;
+
+      pos[i * 3] = x;
+      pos[i * 3 + 1] = y;
+      pos[i * 3 + 2] = z;
+
+      tmp.copy(WHITE).lerp(LAVENDER, rng() * 0.35);
+      col[i * 3] = tmp.r;
+      col[i * 3 + 1] = tmp.g;
+      col[i * 3 + 2] = tmp.b;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // SHAPE 5: Procedural 3D Bonsai Tree (00:07)
+  // Twisting S-curve trunk, spreading branches & layered canopy clouds
+  // ------------------------------------------------------------------
+  {
+    const pos = positions[5];
+    const col = colors[5];
+    const tmp = new THREE.Color();
+
+    const trunkCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.32, -1.48, 0.0),
+      new THREE.Vector3(0.28, -1.02, 0.15),
+      new THREE.Vector3(-0.22, -0.45, -0.1),
+      new THREE.Vector3(0.18, 0.15, 0.08),
+      new THREE.Vector3(-0.08, 0.62, 0.0),
+    ]);
+
+    const branches = [
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.15, -0.4, -0.05),
+        new THREE.Vector3(-0.68, -0.1, 0.18),
+        new THREE.Vector3(-1.05, 0.12, 0.08),
+      ]),
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.16, 0.05, 0.06),
+        new THREE.Vector3(0.75, 0.25, -0.12),
+        new THREE.Vector3(1.12, 0.42, 0.05),
+      ]),
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.05, 0.45, 0.0),
+        new THREE.Vector3(-0.48, 0.85, -0.15),
+        new THREE.Vector3(-0.82, 1.05, 0.05),
+      ]),
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.02, 0.55, 0.04),
+        new THREE.Vector3(0.45, 0.92, 0.18),
+        new THREE.Vector3(0.78, 1.08, -0.04),
+      ]),
+    ];
+
+    // Layered cloud pads for Bonsai foliage
+    const foliagePads = [
+      { c: [-1.05, 0.22, 0.08], rx: 0.52, ry: 0.24, rz: 0.42 },
+      { c: [1.10, 0.50, 0.04], rx: 0.56, ry: 0.25, rz: 0.44 },
+      { c: [-0.72, 1.08, 0.02], rx: 0.58, ry: 0.28, rz: 0.46 },
+      { c: [0.68, 1.12, -0.02], rx: 0.55, ry: 0.27, rz: 0.44 },
+      { c: [0.02, 1.32, 0.05], rx: 0.72, ry: 0.34, rz: 0.52 },
+      { c: [-0.22, 0.75, 0.18], rx: 0.45, ry: 0.22, rz: 0.38 },
+      { c: [0.35, 0.80, -0.15], rx: 0.44, ry: 0.22, rz: 0.38 },
+    ];
+
+    const pt = new THREE.Vector3();
+
+    for (let i = 0; i < count; i++) {
+      const r = rng();
+
+      if (r < 0.24) {
+        // Trunk
+        const t = rng();
+        trunkCurve.getPointAt(t, pt);
+        const rad = THREE.MathUtils.lerp(0.22, 0.06, t);
+        const [ox, oy, oz] = randomInSphere(rng, rad);
+        pos[i * 3] = pt.x + ox;
+        pos[i * 3 + 1] = pt.y + oy;
+        pos[i * 3 + 2] = pt.z + oz;
+        tmp.copy(WHITE).lerp(LAVENDER, 0.35);
+      } else if (r < 0.36) {
+        // Branches
+        const b = branches[Math.floor(rng() * branches.length)];
+        const t = rng();
+        b.getPointAt(t, pt);
+        const [ox, oy, oz] = randomInSphere(rng, 0.055 * (1 - t * 0.4));
+        pos[i * 3] = pt.x + ox;
+        pos[i * 3 + 1] = pt.y + oy;
+        pos[i * 3 + 2] = pt.z + oz;
+        tmp.copy(WHITE).lerp(LAVENDER, 0.45);
+      } else if (r < 0.96) {
+        // Foliage canopies
+        const pad = foliagePads[Math.floor(rng() * foliagePads.length)];
+        const [sx, sy, sz] = randomInSphere(rng, 1);
+        pos[i * 3] = pad.c[0] + sx * pad.rx;
+        pos[i * 3 + 1] = pad.c[1] + sy * pad.ry;
+        pos[i * 3 + 2] = pad.c[2] + sz * pad.rz;
+
+        const crownMix = THREE.MathUtils.clamp((pos[i * 3 + 1] - 0.1) / 1.4, 0, 1);
+        tmp.copy(LAVENDER).lerp(VIOLET, 0.45 * crownMix).lerp(WHITE, rng() > 0.65 ? 0.75 : 0.15);
+      } else {
+        // Subtle floating root/ambient dust
+        const [sx, sy, sz] = randomInSphere(rng, 1.5);
+        pos[i * 3] = sx;
+        pos[i * 3 + 1] = sy * 0.8 - 0.2;
+        pos[i * 3 + 2] = sz;
+        tmp.copy(DEEP_PURPLE).lerp(WHITE, 0.5);
+      }
+
+      col[i * 3] = tmp.r;
+      col[i * 3 + 1] = tmp.g;
+      col[i * 3 + 2] = tmp.b;
+    }
+  }
+
+  return { positions, colors, sizes, randoms, count };
+}
+
+
+const PARTICLE_VERT = /* glsl */ `
+  attribute vec3 aPosA;
+  attribute vec3 aPosB;
+  attribute vec3 aColA;
+  attribute vec3 aColB;
+  attribute float aSize;
+  attribute float aRandom;
+
+  uniform float uMix;
+  uniform float uTime;
+  uniform float uPixelRatio;
+  uniform vec2 uMouse;
+
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    float t = smoothstep(0.0, 1.0, uMix);
+    vec3 pos = mix(aPosA, aPosB, t);
+    vec3 col = mix(aColA, aColB, t);
+
+    // Organic dispersion burst mid-morph
+    float burst = sin(t * 3.14159265);
+    float angle = aRandom * 6.28318 + uTime * 0.5;
+    vec3 swirl = vec3(
+      cos(angle) * 0.45,
+      sin(angle * 1.3) * 0.32,
+      sin(angle) * 0.45
+    ) * burst * (0.4 + aRandom);
+
+    // Subtle idle breathing / floating shimmer
+    float floatFreq = uTime * (0.65 + aRandom * 0.55) + aRandom * 10.0;
+    pos += swirl + vec3(
+      sin(floatFreq) * 0.018,
+      cos(floatFreq * 0.9) * 0.022,
+      sin(floatFreq * 0.7) * 0.018
+    );
+
+    // Subtle mouse parallax repulsion
+    pos.x += uMouse.x * (0.06 + aRandom * 0.04);
+    pos.y += uMouse.y * (0.06 + aRandom * 0.04);
+
+    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+
+    float sizeAtten = (54.0 / -mvPosition.z);
+    gl_PointSize = clamp(aSize * sizeAtten * uPixelRatio, 1.5, 42.0);
+
+    vColor = col;
+    vAlpha = 0.72 + 0.28 * sin(uTime * 1.8 + aRandom * 25.0);
+  }
+`;
+
+const PARTICLE_FRAG = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    float d = length(gl_PointCoord - vec2(0.5));
+    if (d > 0.5) discard;
+
+    // Soft glowing core + bokeh halo
+    float core = exp(-d * d * 24.0);
+    float halo = smoothstep(0.5, 0.05, d) * 0.55;
+    float intensity = core + halo;
+
+    gl_FragColor = vec4(vColor * (0.85 + core * 0.55), intensity * vAlpha);
+  }
+`;
+
+function buildCylinderGridGeometry() {
+  const pts = [];
+  const cols = [];
+  const radius = 1.48;
+  const height = 3.6;
+  const meridians = 36;
+  const rings = 24;
+
+  const baseCol = new THREE.Color("#73849e");
+  const purpleCol = new THREE.Color("#b56bff");
+
+  // Vertical lines
+  for (let m = 0; m < meridians; m++) {
+    const theta = (m / meridians) * Math.PI * 2;
+    const x = Math.cos(theta) * radius;
+    const z = Math.sin(theta) * radius;
+
+    for (let r = 0; r < rings; r++) {
+      const y0 = -height / 2 + (r / rings) * height;
+      const y1 = -height / 2 + ((r + 1) / rings) * height;
+      pts.push(x, y0, z, x, y1, z);
+
+      const p0 = Math.exp(-Math.pow((y0 - 0.65) / 0.75, 2));
+      const p1 = Math.exp(-Math.pow((y1 - 0.65) / 0.75, 2));
+      const c0 = baseCol.clone().lerp(purpleCol, p0 * 0.85);
+      const c1 = baseCol.clone().lerp(purpleCol, p1 * 0.85);
+      cols.push(c0.r, c0.g, c0.b, c1.r, c1.g, c1.b);
+    }
+  }
+
+  // Horizontal rings
+  for (let r = 0; r <= rings; r++) {
+    const y = -height / 2 + (r / rings) * height;
+    const p = Math.exp(-Math.pow((y - 0.65) / 0.75, 2));
+    const c = baseCol.clone().lerp(purpleCol, p * 0.9);
+
+    for (let m = 0; m < meridians; m++) {
+      const t0 = (m / meridians) * Math.PI * 2;
+      const t1 = ((m + 1) / meridians) * Math.PI * 2;
+      pts.push(
+        Math.cos(t0) * radius,
+        y,
+        Math.sin(t0) * radius,
+        Math.cos(t1) * radius,
+        y,
+        Math.sin(t1) * radius
+      );
+      cols.push(c.r, c.g, c.b, c.r, c.g, c.b);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+  return geo;
+}
+
+
+
+const morphState = { progress: 0 };
+
+function initParticleStage() {
+  const container = document.getElementById("particle-stage");
+  if (!container) return;
+
+  if (typeof THREE === "undefined") {
+    init2DFallback(container);
+    return;
+  }
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
+  } catch (err) {
+    init2DFallback(container);
+    return;
+  }
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 5.4);
+
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  const shapes = generateAllShapes(20000);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(shapes.positions[0], 3));
+  const attrPosA = new THREE.BufferAttribute(shapes.positions[0], 3);
+  const attrPosB = new THREE.BufferAttribute(shapes.positions[1], 3);
+  const attrColA = new THREE.BufferAttribute(shapes.colors[0], 3);
+  const attrColB = new THREE.BufferAttribute(shapes.colors[1], 3);
+
+  geo.setAttribute("aPosA", attrPosA);
+  geo.setAttribute("aPosB", attrPosB);
+  geo.setAttribute("aColA", attrColA);
+  geo.setAttribute("aColB", attrColB);
+  geo.setAttribute("aSize", new THREE.BufferAttribute(shapes.sizes, 1));
+  geo.setAttribute("aRandom", new THREE.BufferAttribute(shapes.randoms, 1));
+
+  const particleMat = new THREE.ShaderMaterial({
+    vertexShader: PARTICLE_VERT,
+    fragmentShader: PARTICLE_FRAG,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uMix: { value: 0 },
+      uTime: { value: 0 },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+      uMouse: { value: new THREE.Vector2(0, 0) },
+    },
+  });
+
+  const points = new THREE.Points(geo, particleMat);
+  scene.add(points);
+
+  const cageGeo = buildCylinderGridGeometry();
+  const cageMat = new THREE.LineBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.24,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const cage = new THREE.LineSegments(cageGeo, cageMat);
+  scene.add(cage);
+
+  const starCount = 450;
+  const starPos = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    starPos[i * 3] = (Math.random() - 0.5) * 14;
+    starPos[i * 3 + 1] = (Math.random() - 0.5) * 9;
+    starPos[i * 3 + 2] = -2 - Math.random() * 5;
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({
+    color: "#d8e4ff",
+    size: 0.025,
+    transparent: true,
+    opacity: 0.55,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const stars = new THREE.Points(starGeo, starMat);
+  scene.add(stars);
+
+  let currentIdxA = 0;
+  let currentIdxB = 1;
+  const targetMouse = new THREE.Vector2(0, 0);
+  const smoothMouse = new THREE.Vector2(0, 0);
+
+  window.addEventListener("mousemove", (e) => {
+    targetMouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+    targetMouse.y = -((e.clientY / window.innerHeight) * 2 - 1);
+  });
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    const pr = Math.min(window.devicePixelRatio, 2);
+    renderer.setPixelRatio(pr);
+    particleMat.uniforms.uPixelRatio.value = pr;
+  });
+
+  const clock = new THREE.Clock();
+  const cageWeights = [0.22, 0.0, 0.25, 0.22, 0.0, 0.28];
+
+  const animate = () => {
+    requestAnimationFrame(animate);
+    const elapsed = clock.getElapsedTime();
+    smoothMouse.lerp(targetMouse, 0.05);
+    particleMat.uniforms.uTime.value = elapsed;
+    particleMat.uniforms.uMouse.value.copy(smoothMouse);
+
+    const progress = THREE.MathUtils.clamp(morphState.progress, 0, 5);
+    const idxA = Math.min(4, Math.floor(progress));
+    const idxB = Math.min(5, idxA + 1);
+    const mix = progress - idxA;
+
+    if (idxA !== currentIdxA || idxB !== currentIdxB) {
+      currentIdxA = idxA;
+      currentIdxB = idxB;
+      attrPosA.array = shapes.positions[idxA];
+      attrPosB.array = shapes.positions[idxB];
+      attrColA.array = shapes.colors[idxA];
+      attrColB.array = shapes.colors[idxB];
+      attrPosA.needsUpdate = true;
+      attrPosB.needsUpdate = true;
+      attrColA.needsUpdate = true;
+      attrColB.needsUpdate = true;
+    }
+
+    particleMat.uniforms.uMix.value = mix;
+    cageMat.opacity = THREE.MathUtils.lerp(cageWeights[idxA], cageWeights[idxB], mix);
+    cage.rotation.y = elapsed * 0.06 + smoothMouse.x * 0.12;
+    points.rotation.y = Math.sin(elapsed * 0.25) * 0.08 + smoothMouse.x * 0.16;
+    points.rotation.x = smoothMouse.y * 0.08;
+    stars.rotation.y = elapsed * 0.012;
+
+    renderer.render(scene, camera);
+  };
+  animate();
+}
+
+function init2DFallback(container) {
+  const canvas = document.createElement("canvas");
+  canvas.style.width = "100%";
+  canvas.style.height = "100%";
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  container.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const pts = Array.from({ length: 240 }, (_, i) => ({
+    a: (i / 240) * Math.PI * 2,
+    r: 0.2 + ((i * 13) % 29) / 35,
+    s: 1.0 + (i % 3) * 0.8
+  }));
+  const draw = (t) => {
+    requestAnimationFrame(draw);
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.26;
+    pts.forEach((p, idx) => {
+      const ang = p.a + t * 0.00025;
+      const x = cx + Math.cos(ang) * rad * p.r;
+      const y = cy + Math.sin(ang * 1.15) * rad * p.r;
+      ctx.fillStyle = idx % 3 === 0 ? "rgba(181,107,255,0.65)" : "rgba(216,228,255,0.5)";
+      ctx.beginPath();
+      ctx.arc(x, y, p.s, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  };
+  draw(0);
+}
+
+function scrollToProgress(targetProgress) {
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const targetY = (targetProgress / 5) * maxScroll;
+  window.scrollTo({ top: targetY, behavior: "smooth" });
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  initParticleStage();
+
+  // Scroll navigation buttons
+  document.querySelectorAll("[data-scroll-progress]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const p = parseFloat(btn.getAttribute("data-scroll-progress") || "0");
+      scrollToProgress(p);
+    });
+  });
+
+  // Modal controls
+  const modal = document.getElementById("work-modal");
+  const openModal = () => {
+    if (!modal) return;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  };
+  const closeModal = () => {
+    if (!modal) return;
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  };
+  document.querySelectorAll("[data-open-work]").forEach((btn) => btn.addEventListener("click", openModal));
+  const closeBtn = document.getElementById("close-work-modal");
+  if (closeBtn) closeBtn.addEventListener("click", closeModal);
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+  }
+
+  // Lead form
+  const form = document.getElementById("lead-form");
+  const successEl = document.getElementById("lead-success");
+  const resetBtn = document.getElementById("lead-reset");
+  const nameInput = document.getElementById("lead-name");
+  const emailInput = document.getElementById("lead-email");
+
+  if (form) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!nameInput.value.trim() || !emailInput.value.trim()) return;
+      form.classList.add("hidden");
+      successEl.classList.remove("hidden");
+      successEl.classList.add("flex");
+      nameInput.value = "";
+      emailInput.value = "";
+    });
+  }
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      successEl.classList.add("hidden");
+      successEl.classList.remove("flex");
+      form.classList.remove("hidden");
+    });
+  }
+
+  // GSAP + Lenis Choreography
+  if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+    gsap.registerPlugin(ScrollTrigger);
+    if (typeof Lenis === "function") {
+      const lenis = new Lenis({
+        duration: 1.3,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+      });
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    const scrollRoot = document.getElementById("scroll-root");
+    gsap.to(morphState, {
+      progress: 5,
+      ease: "none",
+      scrollTrigger: {
+        trigger: scrollRoot,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 0.75,
+      },
+    });
+
+    const wipe = document.getElementById("curtain-wipe");
+    if (wipe) {
+      gsap.fromTo(
+        wipe,
+        { clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)" },
+        {
+          clipPath: "polygon(0% 18%, 100% -18%, 100% 100%, 0% 100%)",
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#section-wipe-trigger",
+            start: "top 85%",
+            end: "bottom 55%",
+            scrub: true,
+          },
+        }
+      );
+      gsap.to(wipe, {
+        clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#section-wipe-trigger",
+          start: "bottom 55%",
+          end: "bottom 15%",
+          scrub: true,
+        },
+      });
+    }
+
+    gsap.utils.toArray(".reveal-section").forEach((el) => {
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 28 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.9,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 72%",
+            end: "bottom 28%",
+            toggleActions: "play reverse play reverse",
+          },
+        }
+      );
+    });
+  }
+});
+
+    </script>
+  </body>
+</html>
